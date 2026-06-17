@@ -1,0 +1,14 @@
+---
+- name: Display Hostname
+  hosts: linux
+  become: yes
+
+  tasks:
+
+    - name: Show hostname
+      command: hostname
+      register: hostoutput
+
+    - name: Display result
+      debug:
+        var: hostoutput.stdout

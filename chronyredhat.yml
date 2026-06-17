@@ -1,0 +1,17 @@
+---
+- name: Install Chrony on Fedora
+  hosts: fedora
+  become: yes
+
+  tasks:
+
+    - name: Install chrony package
+      dnf:
+        name: chrony
+        state: present
+
+    - name: Enable chronyd service
+      service:
+        name: chronyd
+        enabled: yes
+        state: started

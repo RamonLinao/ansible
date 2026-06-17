@@ -1,0 +1,125 @@
+---
+- name: Deploy LAMP on Ubuntu Hosts
+  hosts: ubuntu
+  become: true
+  become_method: ansible.builtin.sudo
+
+  pre_tasks:
+    - name: Update Apt Repository Cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+  handlers:
+    - name: Restart Apache
+      ansible.builtin.service:
+        name: apache2
+        state: restarted
+
+  tasks:
+
+    - name: Install LAMP Packages
+      ansible.builtin.apt:
+        state: present
+        name:
+          - apache2
+          - mariadb-server
+          - mariadb-client
+          - php
+
+    - name: Disable Firewall
+      ansible.builtin.service:
+        name: ufw
+        state: stopped
+
+    - name: Start Apache and MariaDB
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop:
+        - apache2
+        - mariadb
+
+    - name: Enable Apache Userdir Module
+      community.general.apache2_module:
+        name: userdir
+        state: present
+      notify: Restart Apache
+
+    - name: Create Users
+      ansible.builtin.user:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - alpha
+        - beta
+        - gamma
+
+    - name: Set Home Permissions
+      ansible.builtin.file:
+        path: "/home/{{ item }}"
+        mode: "0755"
+      loop:
+        - alpha
+        - beta
+        - gamma
+
+    - name: Create Public HTML Directories
+      ansible.builtin.file:
+        path: "/home/{{ item }}/public_html"
+        state: directory
+        mode: "0755"
+      loop:
+        - alpha
+        - beta
+        - gamma
+
+    - name: Create Index Pages
+      ansible.builtin.copy:
+        dest: "/home/{{ item }}/public_html/index.html"
+        mode: "0644"
+        content: |
+          <html>
+          <body>
+          <h1>{{ item }} test page</h1>
+          </body>
+          </html>
+      loop:
+        - alpha
+        - beta
+        - gamma
+
+    # CHALLENGE SECTION
+
+    - name: Display Inventory Hostname
+      ansible.builtin.debug:
+        msg: "Hostname is {{ inventory_hostname }}"
+
+    - name: Display Operating System
+      ansible.builtin.debug:
+        var: ansible_distribution
+
+    - name: Display OS Version
+      ansible.builtin.debug:
+        var: ansible_distribution_version
+
+    - name: Display IP Address
+      ansible.builtin.debug:
+        var: ansible_default_ipv4.address
+
+    - name: Display Kernel Version
+      ansible.builtin.debug:
+        var: ansible_kernel
+
+    - name: Display CPU Architecture
+      ansible.builtin.debug:
+        var: ansible_architecture
+
+    - name: Display Memory Information
+      ansible.builtin.debug:
+        var: ansible_memtotal_mb
+
+    - name: Display Current User
+      ansible.builtin.debug:
+        var: ansible_user_id

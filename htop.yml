@@ -1,0 +1,18 @@
+---
+- name: Install htop on all Linux hosts
+  hosts: linux
+  become: true
+
+  tasks:
+
+    - name: Install htop on Ubuntu
+      ansible.builtin.apt:
+        name: htop
+        state: present
+      when: ansible_os_family == "Debian"
+
+    - name: Install htop on Fedora
+      ansible.builtin.dnf:
+        name: htop
+        state: present
+      when: ansible_os_family == "RedHat"
